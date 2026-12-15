@@ -1,1 +1,88 @@
 
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishing Spot</title>
+<style>
+body {
+  margin: 0;
+  background: #081e25;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  background: #087f8c;
+  padding: 24px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+}
+main { padding: 20px; }
+.product {
+  background: #14353e;
+  padding: 20px;
+  border-radius: 18px;
+  margin-bottom: 15px;
+}
+button {
+  background: #20c997;
+  color: #08252b;
+  border: none;
+  padding: 14px;
+  border-radius: 12px;
+  width: 100%;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<header>🎣 FISHING SPOT</header>
+<main>
+<h2>Твій улов починається тут</h2>
+<p>Каталог приманок</p>
+
+<div class="product">
+<h3>Upstream Sugar</h3>
+<p>150 грн</p>
+<button onclick="add(150)">У кошик</button>
+</div>
+
+<div class="product">
+<h3>Bass Pro Speed Shad</h3>
+<p>250 грн</p>
+<button onclick="add(250)">У кошик</button>
+</div>
+
+<div class="product">
+<h3>Mepps Aglia</h3>
+<p>180 грн</p>
+<button onclick="add(180)">У кошик</button>
+</div>
+
+<div class="product">
+<h2>🛒 Кошик</h2>
+<p>Сума: <span id="total">0</span> грн</p>
+<button onclick="clearCart()">Очистити кошик</button>
+</div>
+</main>
+<script>
+let total = Number(localStorage.getItem("total")) || 0;
+function update() {
+  document.getElementById("total").textContent = total;
+  localStorage.setItem("total", total);
+}
+function add(price) {
+  total += price;
+  update();
+}
+function clearCart() {
+  total = 0;
+  update();
+}
+update();
+</script>
+</body>
+</html>
+
