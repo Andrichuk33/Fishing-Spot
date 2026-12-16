@@ -2,87 +2,500 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fishing Spot</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087e87">
+<title>Fishing Spot 2.0</title>
+
 <style>
+:root {
+  color-scheme: dark;
+  --bg: #081f29;
+  --card: #14353e;
+  --ink: #f5ffff;
+  --muted: #a5c4c8;
+  --accent: #20c997;
+}
+
+body.light {
+  color-scheme: light;
+  --bg: #eef7f7;
+  --card: white;
+  --ink: #12343b;
+  --muted: #526b70;
+}
+
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  background: #081e25;
-  color: white;
-  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px system-ui;
 }
+
+header, main {
+  max-width: 760px;
+  margin: auto;
+  padding: 16px;
+}
+
 header {
-  background: #087f8c;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+header strong { font-size: 22px; }
+header button { margin-left: auto; }
+small { color: var(--muted); }
+
+.hero {
+  background: linear-gradient(120deg,#075663,#087e87);
+  color: white;
   padding: 24px;
-  text-align: center;
+  border-radius: 22px;
+  margin-bottom: 16px;
+}
+
+h1 {
   font-size: 28px;
-  font-weight: bold;
+  margin: 8px 0;
 }
-main { padding: 20px; }
-.product {
-  background: #14353e;
-  padding: 20px;
-  border-radius: 18px;
-  margin-bottom: 15px;
-}
-button {
-  background: #20c997;
-  color: #08252b;
-  border: none;
-  padding: 14px;
+
+button, input, select {
+  font: inherit;
+  border: 0;
   border-radius: 12px;
-  width: 100%;
-  font-weight: bold;
+  padding: 12px;
 }
+
+button {
+  background: var(--accent);
+  color: #062c29;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+input, select {
+  background: var(--card);
+  color: var(--ink);
+  width: 100%;
+  margin-bottom: 10px;
+  border: 1px solid #78999b55;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.card img {
+  width: 100%;
+  height: 125px;
+  object-fit: contain;
+  background: #eaf4f3;
+  border-radius: 10px;
+}
+
+.card h3 {
+  font-size: 16px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.card button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.price { font-weight: bold; }
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+
+.line span:first-child {
+  flex: 1;
+  min-width: 100px;
+}
+
+.line button { padding: 8px 12px; }
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 16px #0002;
+}
+
+nav button {
+  background: transparent;
+  color: var(--ink);
+}
+
+main { padding-bottom: 110px; }
+
+.wide {
+  width: 100%;
+  margin-top: 10px;
+}
+
+[hidden] { display: none !important; }
 </style>
 </head>
+
 <body>
-<header>🎣 FISHING SPOT</header>
+
+<header>
+<svg width="46" height="46" viewBox="0 0 48 48" aria-label="Fishing Spot">
+<rect width="48" height="48" rx="12" fill="#087e87"/>
+<path d="M8 24Q22 7 36 24Q22 41 8 24L3 14V34Z" fill="#a5f5df"/>
+<circle cx="29" cy="22" r="2" fill="#075663"/>
+</svg>
+
+<div>
+<strong>FISHING SPOT</strong><br>
+<small>Територія рибалок</small>
+</div>
+
+<button id="theme" aria-label="Змінити тему">☀</button>
+</header>
+
 <main>
-<h2>Твій улов починається тут</h2>
-<p>Каталог приманок</p>
 
-<div class="product">
-<h3>Upstream Sugar</h3>
-<p>150 грн</p>
-<button onclick="add(150)">У кошик</button>
+<section id="catalog">
+
+<div class="hero">
+<small style="color:#d0f9f1">FISHING COLLECTION</small>
+<h1>Твій наступний трофей</h1>
+Приманки для хижої риби
 </div>
 
-<div class="product">
-<h3>Bass Pro Speed Shad</h3>
-<p>250 грн</p>
-<button onclick="add(250)">У кошик</button>
-</div>
+<input id="search" type="search"
+placeholder="Пошук приманок…"
+aria-label="Пошук">
 
-<div class="product">
-<h3>Mepps Aglia</h3>
-<p>180 грн</p>
-<button onclick="add(180)">У кошик</button>
-</div>
+<select id="brand" aria-label="Бренд">
+<option value="">Усі бренди</option>
+</select>
 
-<div class="product">
-<h2>🛒 Кошик</h2>
-<p>Сума: <span id="total">0</span> грн</p>
-<button onclick="clearCart()">Очистити кошик</button>
-</div>
+<div id="products" class="grid"></div>
+
+</section>
+
+<section id="basket" hidden>
+
+<h1>Мій кошик</h1>
+<div id="items"></div>
+<h2 id="total"></h2>
+
+<button class="wide" id="order">
+Підготувати замовлення в Telegram
+</button>
+
+<button class="wide" id="clear">
+Очистити кошик
+</button>
+
+<p><small>
+Демонстрація: ціни умовні, оплата не приймається.
+</small></p>
+
+</section>
+
 </main>
+
+<nav>
+<button id="home">⌂ Каталог</button>
+<button id="cartnav">🛒 Кошик</button>
+</nav>
+
 <script>
-let total = Number(localStorage.getItem("total")) || 0;
-function update() {
-  document.getElementById("total").textContent = total;
-  localStorage.setItem("total", total);
+
+const products = [
+  {
+    id: 'sugar',
+    name: 'Upstream Sugar',
+    brand: 'Upstream',
+    price: 150,
+    image: 'sugar.jpg',
+    color: '#8b9e42'
+  },
+  {
+    id: 'speed',
+    name: 'Speed Shad 2.9',
+    brand: 'Bass Pro',
+    price: 250,
+    image: 'speed.jpg',
+    color: '#9aaec2'
+  },
+  {
+    id: 'aglia',
+    name: 'Mepps Aglia',
+    brand: 'Mepps',
+    price: 180,
+    image: 'aglia.jpg',
+    color: '#d8ac45'
+  },
+  {
+    id: 'easy',
+    name: 'Easy Shiner',
+    brand: 'Keitech',
+    price: 220,
+    image: 'easy.jpg',
+    color: '#b8a8cd'
+  }
+];
+
+const $ = id => document.getElementById(id);
+
+let cart = {};
+
+try {
+  cart = JSON.parse(
+    localStorage.getItem('fs2cart')
+  ) || {};
+} catch {}
+
+function qty(p) {
+  return Math.max(
+    0, Math.floor(Number(cart[p.id]) || 0)
+  );
 }
-function add(price) {
-  total += price;
-  update();
+
+function save() {
+  localStorage.setItem(
+    'fs2cart', JSON.stringify(cart)
+  );
+  renderCart();
 }
-function clearCart() {
-  total = 0;
-  update();
+
+function change(id,n) {
+  cart[id] = Math.max(
+    0, (Number(cart[id]) || 0) + n
+  );
+  save();
 }
-update();
+
+function placeholder(p) {
+  return 'data:image/svg+xml,' +
+  encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 240 150">
+  <rect width="240" height="150" fill="#eaf4f3"/>
+  <path d="M35 65 Q85 40 155 65 L195 48 L195 95 L155 80 Q85 105 35 78Z"
+  fill="${p.color}"/>
+  <text x="120" y="130"
+  text-anchor="middle" font-size="12"
+  fill="#345">Фото ще не додано</text>
+  </svg>`);
+}
+
+for (const b of new Set(
+  products.map(p => p.brand)
+)) {
+  $('brand').add(new Option(b,b));
+}
+
+function render() {
+
+  const q = $('search').value.toLowerCase();
+
+  $('products').replaceChildren();
+
+  for (const p of products.filter(p =>
+    (!$('brand').value ||
+    p.brand === $('brand').value) &&
+    (p.name + ' ' + p.brand)
+    .toLowerCase().includes(q)
+  )) {
+
+    const el = document.createElement('article');
+    el.className = 'card';
+
+    const img = document.createElement('img');
+    img.alt = p.name;
+
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = placeholder(p);
+    };
+
+    img.src = p.image;
+    el.append(img);
+
+    const label = document.createElement('small');
+    label.textContent = p.brand;
+    el.append(label);
+
+    const h = document.createElement('h3');
+    h.textContent = p.name;
+    el.append(h);
+
+    const price = document.createElement('div');
+    price.className = 'price';
+    price.textContent = p.price + ' ₴';
+    el.append(price);
+
+    const btn = document.createElement('button');
+    btn.textContent = 'У кошик +';
+
+    btn.onclick = () => {
+      change(p.id,1);
+      btn.textContent = 'Додано ✓';
+    };
+
+    el.append(btn);
+    $('products').append(el);
+  }
+
+  if (!$('products').children.length) {
+    $('products').textContent =
+      'Нічого не знайдено';
+  }
+}
+
+function renderCart() {
+
+  let total = 0;
+  let count = 0;
+
+  $('items').replaceChildren();
+
+  for (const p of products) {
+
+    const n = qty(p);
+    if (!n) continue;
+
+    total += n * p.price;
+    count += n;
+
+    const row = document.createElement('div');
+    row.className = 'card line';
+
+    const name = document.createElement('span');
+    name.textContent =
+      p.name + ' · ' + n*p.price + ' ₴';
+
+    row.append(name);
+
+    for (const [label,fn] of [
+      ['−', () => change(p.id,-1)],
+      [String(n), null],
+      ['+', () => change(p.id,1)],
+      ['Видалити', () => {
+        delete cart[p.id];
+        save();
+      }]
+    ]) {
+
+      const e = document.createElement(
+        fn ? 'button' : 'span'
+      );
+
+      e.textContent = label;
+
+      if (fn) e.onclick = fn;
+
+      row.append(e);
+    }
+
+    $('items').append(row);
+  }
+
+  if (!count) {
+    $('items').textContent = 'Кошик порожній';
+  }
+
+  $('total').textContent =
+    'Разом: ' + total + ' ₴';
+
+  $('cartnav').textContent =
+    '🛒 Кошик (' + count + ')';
+
+  $('order').disabled = !count;
+}
+
+function page(b) {
+  $('catalog').hidden = b;
+  $('basket').hidden = !b;
+  window.scrollTo(0,0);
+}
+
+$('home').onclick = () => page(false);
+$('cartnav').onclick = () => page(true);
+$('search').oninput = render;
+$('brand').onchange = render;
+
+$('clear').onclick = () => {
+  cart = {};
+  save();
+};
+
+$('order').onclick = () => {
+
+  const lines = products
+  .filter(p => qty(p))
+  .map(p =>
+    p.name + ' × ' + qty(p) +
+    ' — ' + qty(p)*p.price + ' грн'
+  );
+
+  const msg =
+    'Fishing Spot — тестове замовлення\n' +
+    lines.join('\n') + '\n' +
+    $('total').textContent;
+
+  window.open(
+    'https://t.me/share/url?url=' +
+    encodeURIComponent(location.href) +
+    '&text=' + encodeURIComponent(msg),
+    '_blank',
+    'noopener'
+  );
+};
+
+function theme(light) {
+
+  document.body.classList.toggle('light',light);
+
+  $('theme').textContent = light ? '☾' : '☀';
+
+  localStorage.setItem(
+    'fs2theme', light ? 'light' : 'dark'
+  );
+}
+
+$('theme').onclick = () => theme(
+  !document.body.classList.contains('light')
+);
+
+theme(localStorage.getItem('fs2theme') === 'light');
+
+render();
+renderCart();
+
 </script>
 </body>
 </html>
+
+
 
