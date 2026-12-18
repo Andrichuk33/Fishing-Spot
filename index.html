@@ -772,11 +772,11 @@ dialog::backdrop {
         <button id="clear" type="button" disabled>Очистити</button>
       </div>
       <div id="order" class="fallback" hidden>
-        <p>Замовлення передається в Telegram автоматично. Якщо чат не відкрився, скопіюйте список і надішліть його боту або відкрийте посилання.</p>
+        <p>Telegram має відкритися автоматично з готовим замовленням. Натисніть Start — бот уже отримає список товарів. Якщо вікно не відкрилося, відкрийте посилання або скопіюйте список.</p>
         <textarea id="message" readonly spellcheck="false" aria-label="Текст замовлення"></textarea>
         <div class="actions">
-          <button id="copy" class="primary" type="button">Копіювати та відкрити Telegram</button>
-          <a id="tgFallback" class="primary" href="https://tg.pulse.is/Rybatskiprymankibot?start=6b23f1be101b2b98090b8a75" target="_blank" rel="noopener">Відкрити Telegram</a>
+          <button id="copy" class="primary" type="button">Скопіювати список</button>
+          <a id="sendpulse" class="primary" href="https://tg.pulse.is/Rybatskiprymankibot?start=6b23f1be101b2b98090b8a75" target="_blank" rel="noopener">Відкрити Telegram</a>
         </div>
       </div>
     </div>
@@ -845,7 +845,7 @@ const products=[{"name": "XPS Line Locker", "brand": "XPS", "price": 999, "img":
 const descriptions=['Сумка для організації котушок волосіні та аксесуарів.','Компактна сумка для рибальського оснащення.','Компактний обрізувач волосіні.','Обрізувач волосіні з додатковими інструментами.','Воблер з лопаткою для спінінгової ловлі.','Набір м’яких приманок різних відтінків.','Набір силіконових приманок CrushCity із сумкою.','Набір силіконових приманок, 76 шт.','Набір трубчастих приманок, 157 шт.','Набір воблерів, 8 шт.','Силіконові приманки 3.3 дюйма, 717 Watermelon, 6 шт.'];
 const settings={9:{oldPrice:1399}};
 const $ = id => document.getElementById(id);
-const PULSE_PREFIX = 'https://tg.pulse.is/Rybatskiprymankibot?start=6b23f1be101b2b98090b8a75&website_order=';
+const SENDPULSE_BASE = 'https://tg.pulse.is/Rybatskiprymankibot?start=6b23f1be101b2b98090b8a75';
 let cart = {};
 try {
   cart = JSON.parse(localStorage.getItem('fs3cart') || '{}') || {};
@@ -887,14 +887,13 @@ function offPercent(price, old) {
   if (!(old > price)) return 0;
   return Math.round((1 - price / old) * 100);
 }
-function orderMessage() {
+function orderSummary() {
   const entries = Object.entries(cart);
   const total = entries.reduce((s, [i, n]) => s + products[i].price * n, 0);
-  const lines = entries.map(([i, n]) => products[i].name + ' × ' + n + ' — ' + money(products[i].price * n));
-  return 'Замовлення Fishing Spot\n' + lines.join('\n') + '\nРазом: ' + money(total);
+  return entries.map(([i, n]) => products[i].name + ' × ' + n + ' — ' + money(products[i].price * n)).concat('Разом: ' + money(total)).join('\n');
 }
-function orderUrl() {
-  return PULSE_PREFIX + encodeURIComponent(orderMessage());
+function sendPulseUrl() {
+  return SENDPULSE_BASE + '&website_order=' + encodeURIComponent(orderSummary());
 }
 function change(i, d) {
   if (d > 0 && settings[i]?.stock === false) return false;
@@ -1028,9 +1027,9 @@ function renderCart() {
   $('checkout').disabled = !entries.length;
   $('clear').disabled = !entries.length;
   $('order').hidden = true;
-  $('message').value = orderMessage();
-  const url = entries.length ? orderUrl() : 'https://tg.pulse.is/Rybatskiprymankibot?start=6b23f1be101b2b98090b8a75';
-  $('tgFallback').setAttribute('href', url);
+  $('message').value = orderSummary();
+  const url = sendPulseUrl();
+  $('sendpulse').href = url;
   $('checkout').dataset.url = url;
   $('copy').dataset.url = url;
 }
@@ -1065,25 +1064,15 @@ $('sale').onclick = () => {
 };
 $('clear').onclick = () => { cart = {}; save(); renderCart(); renderProducts(); };
 $('checkout').onclick = () => {
-  if (!Object.keys(cart).length) return;
-  const url = orderUrl();
-  $('tgFallback').setAttribute('href', url);
-  $('checkout').dataset.url = url;
-  $('copy').dataset.url = url;
   $('order').hidden = false;
   $('order').scrollIntoView({behavior: 'smooth', block: 'nearest'});
-  window.open(url, '_blank', 'noopener');
-  toast('Замовлення передано в Telegram');
+  window.location.href = sendPulseUrl();
 };
 $('copy').onclick = async () => {
-  const url = orderUrl();
-  $('tgFallback').setAttribute('href', url);
-  $('copy').dataset.url = url;
-  $('checkout').dataset.url = url;
   try {
     await navigator.clipboard.writeText($('message').value);
     toast('Список скопійовано');
-    window.location.href = url;
+    window.location.href = sendPulseUrl();
   } catch (e) {
     $('message').focus();
     $('message').select();
