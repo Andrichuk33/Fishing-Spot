@@ -1176,7 +1176,8 @@ const $ = id => document.getElementById(id);
 const PROMO_CODES = {
   FISH10: { type: 'percent', value: 10, label: '-10%' }
 };
-const ORDER_ENDPOINT = 'https://formsubmit.co/ajax/134606adb7834cdae84b60d8edb00cd8';
+const ORDER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyZfBQNWjYZDM13w4WZ11H5cvifoM6d_uS51TxLWmQcEFvmp8rlGy9rTJs7svqI4nNeOg/exec';
+const ORDER_TIMEOUT_MS = 20000;
 const CHECKOUT_LABEL = 'Оформити замовлення';
 const CHECKOUT_SENDING = 'Надсилаємо замовлення…';
 let cart = {};
@@ -1403,8 +1404,6 @@ function orderPayload() {
   const pricing = cartPricing();
   const payload = {
     _subject: 'Нове замовлення Fishing Spot — ' + data.name + ' (' + money(pricing.total) + ')',
-    _captcha: 'false',
-    _template: 'table',
     'Отримувач': data.name,
     'Телефон': data.phone,
     'Місто': data.city,
@@ -1523,19 +1522,19 @@ async function submitOrder() {
     total: pricing.total,
     promo: pricing.promo
   };
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), ORDER_TIMEOUT_MS);
   try {
     const res = await fetch(ORDER_ENDPOINT, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(orderPayload())
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(orderPayload()),
+      redirect: 'follow',
+      signal: controller.signal
     });
-    let data = {};
-    try { data = await res.json(); } catch (e) {}
-    const ok = res.ok && (data.success === 'true' || data.success === true);
-    if (!ok) throw new Error('send-failed');
+    if (!res.ok) throw new Error('send-failed');
+    const data = await res.json();
+    if (data.success !== true) throw new Error('send-failed');
     lastOrder = snapshot;
     cart = {};
     appliedPromo = '';
@@ -1545,8 +1544,12 @@ async function submitOrder() {
     renderProducts();
     $('confirm').scrollIntoView({behavior: 'smooth', block: 'start'});
   } catch (e) {
-    toast('Не вдалося надіслати замовлення. Спробуйте ще раз або скористайтеся кнопкою «Скопіювати замовлення».', 4600);
+    const networkFailed = e && (e.name === 'AbortError' || e.name === 'TimeoutError' || e.name === 'TypeError');
+    toast(networkFailed
+      ? 'Не вдалося надіслати замовлення: немає з’єднання або час очікування вичерпано. Перевірте інтернет і спробуйте ще раз.'
+      : 'Не вдалося надіслати замовлення. Спробуйте ще раз або скористайтеся кнопкою «Скопіювати замовлення».', 4600);
   } finally {
+    clearTimeout(timeoutId);
     submitting = false;
     setCheckoutSending(false);
   }
