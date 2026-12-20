@@ -573,6 +573,114 @@ body.light .confirm-mark {
   font-weight: 800;
   letter-spacing: -0.03em;
 }
+.confirm-break {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.promo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.promo-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.promo-form input {
+  width: 100%;
+  min-width: 0;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px 12px;
+  min-height: 44px;
+}
+.promo-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(224, 138, 60, .28);
+}
+.promo-form input.invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(196, 90, 74, .16);
+}
+#promoApply {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.promo-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+.promo-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 999px;
+  background: rgba(143, 208, 196, .12);
+  border: 1px solid rgba(143, 208, 196, .28);
+}
+body.light .promo-applied {
+  background: rgba(29, 109, 98, .08);
+  border-color: rgba(29, 109, 98, .18);
+}
+.promo-applied strong {
+  min-width: 0;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+#promoRemove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.totals-break {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+.totals-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.totals-row span:last-child { white-space: nowrap; }
+.totals-row.discount { color: var(--teal); }
+.totals-row.due {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
 
 .shipping { display: flex; flex-direction: column; gap: 12px; }
 .shipping h3 { margin: 0; font-size: 18px; }
@@ -920,6 +1028,10 @@ dialog::backdrop {
       <h3>Замовлення оформлено!</h3>
       <p>Ми отримали ваше замовлення і незабаром зв’яжемося з вами, щоб підтвердити доставку.</p>
       <ul class="confirm-list" id="confirmItems"></ul>
+      <div class="confirm-break" id="confirmBreak" hidden>
+        <div class="totals-row"><span>Товари</span><span id="confirmSubtotal"></span></div>
+        <div class="totals-row discount"><span id="confirmDiscountLabel"></span><span id="confirmDiscount"></span></div>
+      </div>
       <p class="confirm-total" id="confirmTotal"></p>
       <button id="backCatalog" class="primary" type="button">Повернутись до каталогу</button>
     </div>
@@ -963,9 +1075,25 @@ dialog::backdrop {
         </label>
       </div>
     </form>
+    <div class="panel promo" id="promoPanel" hidden>
+      <form class="promo-form" id="promoForm" novalidate>
+        <input id="promoInput" type="text" placeholder="Промокод" aria-label="Промокод" autocomplete="off" enterkeyhint="done" spellcheck="false" autocapitalize="characters">
+        <button id="promoApply" type="submit">Застосувати</button>
+      </form>
+      <p class="promo-error" id="promoError" hidden role="alert"></p>
+      <div class="promo-applied" id="promoApplied" hidden>
+        <strong id="promoAppliedText"></strong>
+        <button id="promoRemove" type="button" aria-label="Прибрати промокод">× Прибрати</button>
+      </div>
+    </div>
     <div class="panel summary">
       <p class="eyebrow">Підсумок замовлення</p>
       <h3 id="total"></h3>
+      <div class="totals-break" id="totalsBreak" hidden>
+        <div class="totals-row"><span>Товари</span><span id="subtotalValue"></span></div>
+        <div class="totals-row discount"><span id="discountLabel"></span><span id="discountValue"></span></div>
+        <div class="totals-row due"><span>До сплати</span><span id="dueValue"></span></div>
+      </div>
       <p class="muted" id="cartMeta"></p>
       <div class="actions">
         <button id="checkout" class="primary" type="button" disabled>
@@ -1045,6 +1173,9 @@ const products=[{"name": "XPS Line Locker", "brand": "XPS", "price": 999, "img":
 const descriptions=['Сумка для організації котушок волосіні та аксесуарів.','Компактна сумка для рибальського оснащення.','Компактний обрізувач волосіні.','Обрізувач волосіні з додатковими інструментами.','Воблер з лопаткою для спінінгової ловлі.','Набір м’яких приманок різних відтінків.','Набір силіконових приманок CrushCity із сумкою.','Набір силіконових приманок, 76 шт.','Набір трубчастих приманок, 157 шт.','Набір воблерів, 8 шт.','Силіконові приманки 3.3 дюйма, 717 Watermelon, 6 шт.'];
 const settings={0:{stock:1},1:{stock:1},2:{stock:1},3:{stock:1},4:{stock:1},5:{stock:2},6:{stock:2},7:{stock:2},8:{stock:2},9:{oldPrice:1399,stock:2}};
 const $ = id => document.getElementById(id);
+const PROMO_CODES = {
+  FISH10: { type: 'percent', value: 10, label: '-10%' }
+};
 const ORDER_ENDPOINT = 'https://formsubmit.co/ajax/134606adb7834cdae84b60d8edb00cd8';
 const CHECKOUT_LABEL = 'Оформити замовлення';
 const CHECKOUT_SENDING = 'Надсилаємо замовлення…';
@@ -1067,6 +1198,11 @@ let saleOnly = false;
 let toastTimer = 0;
 let submitting = false;
 let lastOrder = null;
+let appliedPromo = '';
+try {
+  appliedPromo = String(localStorage.getItem('fs4promo') || '').trim().toUpperCase();
+  if (!PROMO_CODES[appliedPromo]) appliedPromo = '';
+} catch (e) { appliedPromo = ''; }
 const PAYMENT_DEFAULT = 'Накладений платіж';
 const PAYMENT_CARD = 'Оплата на картку';
 const SHIP_FIELDS = ['name', 'phone', 'city', 'novaPoshta'];
@@ -1074,6 +1210,97 @@ const SHIP_FIELDS = ['name', 'phone', 'city', 'novaPoshta'];
 const money = n => n.toLocaleString('uk-UA') + ' грн';
 function save() {
   try { localStorage.setItem('fs3cart', JSON.stringify(cart)); } catch (e) {}
+}
+function savePromo() {
+  try {
+    if (appliedPromo) localStorage.setItem('fs4promo', appliedPromo);
+    else localStorage.removeItem('fs4promo');
+  } catch (e) {}
+}
+function normalizePromo(code) {
+  return String(code || '').trim().toUpperCase();
+}
+function promoByCode(code) {
+  const key = normalizePromo(code);
+  const promo = key ? PROMO_CODES[key] : null;
+  return promo ? {code: key, type: promo.type, value: promo.value, label: promo.label, minTotal: promo.minTotal} : null;
+}
+function promoErrorText(code, subtotal) {
+  const key = normalizePromo(code);
+  if (!key) return 'Введіть промокод';
+  const promo = promoByCode(key);
+  if (!promo) return 'Промокод не знайдено';
+  if (promo.minTotal && subtotal < promo.minTotal) return 'Промокод діє від ' + money(promo.minTotal);
+  return '';
+}
+function promoDiscount(subtotal, promo) {
+  if (!promo || subtotal <= 0) return 0;
+  if (promo.minTotal && subtotal < promo.minTotal) return 0;
+  let discount = 0;
+  if (promo.type === 'percent') discount = Math.round(subtotal * Number(promo.value) / 100);
+  else if (promo.type === 'fixed') discount = Math.round(Number(promo.value) || 0);
+  return Math.max(0, Math.min(discount, subtotal));
+}
+function cartPricing() {
+  const subtotal = cartTotal();
+  const promo = appliedPromo ? promoByCode(appliedPromo) : null;
+  const eligible = Boolean(promo) && !(promo.minTotal && subtotal < promo.minTotal);
+  const discount = eligible ? promoDiscount(subtotal, promo) : 0;
+  return {subtotal, discount, total: subtotal - discount, promo: eligible ? promo : null};
+}
+function setPromoError(text) {
+  const error = $('promoError');
+  const input = $('promoInput');
+  if (text) {
+    error.hidden = false;
+    error.textContent = text;
+    input.classList.add('invalid');
+    input.setAttribute('aria-invalid', 'true');
+  } else {
+    error.hidden = true;
+    error.textContent = '';
+    input.classList.remove('invalid');
+    input.setAttribute('aria-invalid', 'false');
+  }
+}
+function renderPromo() {
+  const hasItems = cartEntries().length > 0;
+  const confirmed = Boolean(lastOrder) && !hasItems;
+  $('promoPanel').hidden = confirmed || !hasItems;
+  const pricing = cartPricing();
+  const applied = Boolean(pricing.promo);
+  $('promoForm').hidden = applied;
+  $('promoApplied').hidden = !applied;
+  if (applied) {
+    $('promoAppliedText').textContent = pricing.promo.code + ' · ' + pricing.promo.label;
+    setPromoError('');
+  } else if (appliedPromo && hasItems) {
+    const issue = promoErrorText(appliedPromo, pricing.subtotal);
+    if (issue) setPromoError(issue);
+  }
+}
+function applyPromoCode(raw) {
+  const subtotal = cartTotal();
+  const issue = promoErrorText(raw, subtotal);
+  if (issue) {
+    setPromoError(issue);
+    return false;
+  }
+  const promo = promoByCode(raw);
+  appliedPromo = promo.code;
+  savePromo();
+  $('promoInput').value = '';
+  setPromoError('');
+  renderCart();
+  toast('Промокод ' + promo.code + ' застосовано (' + promo.label + ')');
+  return true;
+}
+function removePromo() {
+  appliedPromo = '';
+  savePromo();
+  $('promoInput').value = '';
+  setPromoError('');
+  renderCart();
 }
 function defaultShipping() {
   return {name: '', phone: '', city: '', novaPoshta: '', payment: PAYMENT_DEFAULT, comment: ''};
@@ -1173,9 +1400,9 @@ function itemsList() {
 }
 function orderPayload() {
   const data = readShipping();
-  const total = cartTotal();
+  const pricing = cartPricing();
   const payload = {
-    _subject: 'Нове замовлення Fishing Spot — ' + data.name + ' (' + money(total) + ')',
+    _subject: 'Нове замовлення Fishing Spot — ' + data.name + ' (' + money(pricing.total) + ')',
     _captcha: 'false',
     _template: 'table',
     'Отримувач': data.name,
@@ -1184,9 +1411,14 @@ function orderPayload() {
     'Нова Пошта': data.novaPoshta,
     'Оплата': data.payment,
     'Товари': itemsList(),
-    'Разом': money(total),
+    'Разом': money(pricing.total),
     'Повний текст замовлення': orderSummary()
   };
+  if (pricing.promo) {
+    payload['Промокод'] = pricing.promo.code + ' (' + pricing.promo.label + ')';
+    payload['Сума без знижки'] = money(pricing.subtotal);
+    payload['Знижка'] = '-' + money(pricing.discount);
+  }
   if (data.comment) payload['Коментар'] = data.comment;
   return payload;
 }
@@ -1202,12 +1434,22 @@ function renderConfirmation() {
   $('confirmItems').innerHTML = lastOrder.items.map(item => {
     return `<li><strong>${esc(item.name)} × ${item.qty}</strong><span>${money(item.line)}</span></li>`;
   }).join('');
-  $('confirmTotal').textContent = 'Разом: ' + money(lastOrder.total);
+  const hasPromo = Boolean(lastOrder.promo);
+  $('confirmBreak').hidden = !hasPromo;
+  if (hasPromo) {
+    $('confirmSubtotal').textContent = money(lastOrder.subtotal);
+    $('confirmDiscountLabel').textContent = 'Знижка (' + lastOrder.promo.code + ')';
+    $('confirmDiscount').textContent = '-' + money(lastOrder.discount);
+    $('confirmTotal').textContent = 'До сплати: ' + money(lastOrder.total);
+  } else {
+    $('confirmTotal').textContent = 'Разом: ' + money(lastOrder.total);
+  }
 }
 function showCartPanels(confirmed) {
   $('confirm').hidden = !confirmed;
   $('items').hidden = confirmed;
   document.querySelector('#basket .summary').hidden = confirmed;
+  $('promoPanel').hidden = confirmed || !cartEntries().length;
 }
 function onShippingEdit(e) {
   const field = e.target;
@@ -1255,8 +1497,17 @@ function offPercent(price, old) {
 }
 function orderSummary() {
   const entries = Object.entries(cart);
-  const total = entries.reduce((s, [i, n]) => s + products[i].price * n, 0);
-  const items = entries.map(([i, n]) => products[i].name + ' × ' + n + ' — ' + money(products[i].price * n)).concat('Разом: ' + money(total)).join('\n');
+  const pricing = cartPricing();
+  const lines = entries.map(([i, n]) => products[i].name + ' × ' + n + ' — ' + money(products[i].price * n));
+  if (pricing.promo) {
+    lines.push('Промокод: ' + pricing.promo.code + ' (' + pricing.promo.label + ')');
+    lines.push('Сума без знижки: ' + money(pricing.subtotal));
+    lines.push('Знижка: -' + money(pricing.discount));
+    lines.push('Разом: ' + money(pricing.total));
+  } else {
+    lines.push('Разом: ' + money(pricing.total));
+  }
+  const items = lines.join('\n');
   return entries.length ? items + '\n\n' + deliveryBlock() : items;
 }
 async function submitOrder() {
@@ -1264,9 +1515,13 @@ async function submitOrder() {
   if (!validateShipping()) return;
   submitting = true;
   setCheckoutSending(true);
+  const pricing = cartPricing();
   const snapshot = {
     items: cartEntries().map(([i, n]) => ({name: products[i].name, qty: n, line: products[i].price * n})),
-    total: cartTotal()
+    subtotal: pricing.subtotal,
+    discount: pricing.discount,
+    total: pricing.total,
+    promo: pricing.promo
   };
   try {
     const res = await fetch(ORDER_ENDPOINT, {
@@ -1283,7 +1538,9 @@ async function submitOrder() {
     if (!ok) throw new Error('send-failed');
     lastOrder = snapshot;
     cart = {};
+    appliedPromo = '';
     save();
+    savePromo();
     renderCart();
     renderProducts();
     $('confirm').scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -1406,7 +1663,6 @@ function renderProducts() {
 }
 function renderCart() {
   const entries = Object.entries(cart);
-  const total = entries.reduce((s, [i, n]) => s + products[i].price * n, 0);
   const count = entries.reduce((s, [, n]) => s + n, 0);
   $('count').textContent = count;
   $('count').classList.toggle('zero', count === 0);
@@ -1428,10 +1684,22 @@ function renderCart() {
       </div>
     </div>`;
   }).join('') || '<p class="empty">Кошик порожній</p>';
-  $('total').textContent = 'Разом: ' + money(total);
+  const pricing = cartPricing();
+  const hasPromo = Boolean(pricing.promo);
+  $('total').hidden = hasPromo;
+  $('totalsBreak').hidden = !hasPromo;
+  if (hasPromo) {
+    $('subtotalValue').textContent = money(pricing.subtotal);
+    $('discountLabel').textContent = 'Знижка (' + pricing.promo.code + ')';
+    $('discountValue').textContent = '-' + money(pricing.discount);
+    $('dueValue').textContent = money(pricing.total);
+  } else {
+    $('total').textContent = 'Разом: ' + money(pricing.total);
+  }
   $('cartMeta').textContent = entries.length ? (entries.length + ' поз. · ' + count + ' шт.') : 'Додайте товари з каталогу';
   const confirmed = Boolean(lastOrder) && !entries.length;
   showCartPanels(confirmed);
+  renderPromo();
   if (confirmed) renderConfirmation();
   $('checkout').disabled = submitting || !entries.length;
   $('copy').disabled = submitting || !entries.length;
@@ -1471,6 +1739,12 @@ $('sale').onclick = () => {
 };
 $('clear').onclick = () => { cart = {}; lastOrder = null; save(); renderCart(); renderProducts(); };
 $('checkout').onclick = () => { submitOrder(); };
+$('promoForm').addEventListener('submit', e => {
+  e.preventDefault();
+  applyPromoCode($('promoInput').value);
+});
+$('promoInput').addEventListener('input', () => setPromoError(''));
+$('promoRemove').onclick = () => removePromo();
 $('copy').onclick = async () => {
   if (!validateShipping()) return;
   try {
