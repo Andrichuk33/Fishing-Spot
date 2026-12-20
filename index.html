@@ -27,6 +27,7 @@
   --bar: rgba(14, 23, 21, .84);
   --nav: rgba(16, 28, 25, .78);
   --stage: #ffffff;
+  --danger: #c45a4a;
   --radius: 20px;
   --font: Manrope, system-ui, sans-serif;
 }
@@ -45,6 +46,7 @@ body.light {
   --shadow: 0 12px 28px rgba(48, 42, 32, .08);
   --bar: rgba(244, 242, 236, .9);
   --nav: rgba(255, 255, 255, .82);
+  --danger: #b44a3c;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -512,8 +514,94 @@ button.primary.in-cart {
 }
 .fallback p { color: var(--muted); font-size: 14px; }
 textarea { min-height: 128px; resize: vertical; }
+.fallback textarea { min-height: 220px; }
 .fallback .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .fallback a.primary { width: 100%; }
+
+.shipping { display: flex; flex-direction: column; gap: 12px; }
+.shipping h3 { margin: 0; font-size: 18px; }
+.shipping .lead-note { margin: 0; color: var(--muted); font-size: 14px; }
+.ship-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.ship-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ship-field > span,
+.ship-field > label > span {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ship-field input,
+.ship-field textarea {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px 12px;
+  min-height: 44px;
+}
+.ship-field textarea {
+  min-height: 72px;
+  max-height: 120px;
+  resize: vertical;
+}
+.ship-field input:focus,
+.ship-field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(224, 138, 60, .28);
+}
+.ship-field input.invalid,
+.ship-field textarea.invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(196, 90, 74, .16);
+}
+.pay-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pay-pill {
+  position: relative;
+  flex: 1 1 148px;
+  min-width: 0;
+}
+.pay-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.pay-pill span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.pay-pill input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.pay-pill input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (min-width: 720px) {
+  .ship-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ship-field.wide { grid-column: 1 / -1; }
+}
 
 .contact-link { margin-top: 6px; }
 .handle { margin: 10px 0 0; font-weight: 700; }
@@ -767,6 +855,45 @@ dialog::backdrop {
   <section id="basket" hidden>
     <h2>Кошик</h2>
     <div class="panel" id="items"></div>
+    <form class="panel shipping" id="shipping" hidden novalidate>
+      <h3>Доставка та контакти</h3>
+      <p class="lead-note">Нова Пошта · дані збережуться для наступного замовлення</p>
+      <div class="ship-grid">
+        <label class="ship-field wide">
+          <span>ПІБ отримувача</span>
+          <input id="name" name="name" type="text" required autocomplete="name" placeholder="Іваненко Іван" enterkeyhint="next">
+        </label>
+        <label class="ship-field">
+          <span>Телефон</span>
+          <input id="phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+380 99 123 45 67" enterkeyhint="next">
+        </label>
+        <label class="ship-field">
+          <span>Місто</span>
+          <input id="city" name="city" type="text" required autocomplete="address-level2" placeholder="Київ" enterkeyhint="next">
+        </label>
+        <label class="ship-field wide">
+          <span>Відділення або поштомат Нової Пошти</span>
+          <input id="novaPoshta" name="novaPoshta" type="text" required autocomplete="off" placeholder="Відділення №5 / Поштомат №1234" enterkeyhint="next">
+        </label>
+        <div class="ship-field wide">
+          <span id="paymentLabel">Спосіб оплати</span>
+          <div class="pay-pills" role="radiogroup" aria-labelledby="paymentLabel">
+            <label class="pay-pill">
+              <input type="radio" name="payment" value="Накладений платіж" checked>
+              <span>Накладений платіж</span>
+            </label>
+            <label class="pay-pill">
+              <input type="radio" name="payment" value="Оплата на картку">
+              <span>Оплата на картку</span>
+            </label>
+          </div>
+        </div>
+        <label class="ship-field wide">
+          <span>Коментар (необов’язково)</span>
+          <textarea id="comment" name="comment" rows="1" maxlength="240" placeholder="Наприклад, зателефонувати перед відправкою"></textarea>
+        </label>
+      </div>
+    </form>
     <div class="panel summary">
       <p class="eyebrow">Підсумок замовлення</p>
       <h3 id="total"></h3>
@@ -873,10 +1000,111 @@ favorites = favorites.map(Number).filter(i => Number.isInteger(i) && products[i]
 let brand = '';
 let saleOnly = false;
 let toastTimer = 0;
+const PAYMENT_DEFAULT = 'Накладений платіж';
+const PAYMENT_CARD = 'Оплата на картку';
+const SHIP_FIELDS = ['name', 'phone', 'city', 'novaPoshta'];
 
 const money = n => n.toLocaleString('uk-UA') + ' грн';
 function save() {
   try { localStorage.setItem('fs3cart', JSON.stringify(cart)); } catch (e) {}
+}
+function defaultShipping() {
+  return {name: '', phone: '', city: '', novaPoshta: '', payment: PAYMENT_DEFAULT, comment: ''};
+}
+function loadShipping() {
+  const data = defaultShipping();
+  try {
+    const raw = JSON.parse(localStorage.getItem('fs4shipping') || '{}') || {};
+    for (const key of Object.keys(data)) {
+      if (typeof raw[key] === 'string') data[key] = raw[key];
+    }
+  } catch (e) {}
+  if (data.payment !== PAYMENT_CARD) data.payment = PAYMENT_DEFAULT;
+  return data;
+}
+function readShipping() {
+  const payment = document.querySelector('input[name="payment"]:checked');
+  return {
+    name: $('name').value.trim(),
+    phone: $('phone').value.trim(),
+    city: $('city').value.trim(),
+    novaPoshta: $('novaPoshta').value.trim(),
+    payment: payment && payment.value === PAYMENT_CARD ? PAYMENT_CARD : PAYMENT_DEFAULT,
+    comment: $('comment').value.trim()
+  };
+}
+function applyShipping(data) {
+  $('name').value = data.name || '';
+  $('phone').value = data.phone || '';
+  $('city').value = data.city || '';
+  $('novaPoshta').value = data.novaPoshta || '';
+  $('comment').value = data.comment || '';
+  const payment = data.payment === PAYMENT_CARD ? PAYMENT_CARD : PAYMENT_DEFAULT;
+  document.querySelectorAll('input[name="payment"]').forEach(el => {
+    el.checked = el.value === payment;
+  });
+}
+function saveShipping() {
+  try { localStorage.setItem('fs4shipping', JSON.stringify(readShipping())); } catch (e) {}
+}
+function phoneDigits(phone) {
+  return String(phone || '').replace(/\D/g, '');
+}
+function shippingErrors() {
+  const data = readShipping();
+  const errors = [];
+  if (!data.name) errors.push('name');
+  if (phoneDigits(data.phone).length < 9) errors.push('phone');
+  if (!data.city) errors.push('city');
+  if (!data.novaPoshta) errors.push('novaPoshta');
+  return errors;
+}
+function setFieldInvalid(id, on) {
+  const el = $(id);
+  if (!el) return;
+  el.classList.toggle('invalid', on);
+  el.setAttribute('aria-invalid', on ? 'true' : 'false');
+}
+function clearShippingInvalid(id) {
+  if (id) setFieldInvalid(id, false);
+  else SHIP_FIELDS.forEach(field => setFieldInvalid(field, false));
+}
+function validateShipping() {
+  const errors = shippingErrors();
+  SHIP_FIELDS.forEach(id => setFieldInvalid(id, errors.includes(id)));
+  if (!errors.length) return true;
+  const first = $(errors[0]);
+  first.scrollIntoView({behavior: 'smooth', block: 'center'});
+  first.focus({preventScroll: true});
+  toast('Заповніть дані для доставки');
+  return false;
+}
+function deliveryBlock() {
+  const data = readShipping();
+  const lines = [
+    'Доставка (Нова Пошта):',
+    'ПІБ: ' + data.name,
+    'Тел: ' + data.phone,
+    'Місто: ' + data.city,
+    'НП: ' + data.novaPoshta,
+    'Оплата: ' + data.payment
+  ];
+  if (data.comment) lines.push('Коментар: ' + data.comment);
+  return lines.join('\n');
+}
+function syncOrderLinks() {
+  const summary = orderSummary();
+  $('message').value = summary;
+  const url = sendPulseUrl();
+  $('sendpulse').href = url;
+  $('checkout').dataset.url = url;
+  $('copy').dataset.url = url;
+}
+function onShippingEdit(e) {
+  const field = e.target;
+  if (field && field.id && SHIP_FIELDS.includes(field.id)) clearShippingInvalid(field.id);
+  saveShipping();
+  syncOrderLinks();
 }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -919,7 +1147,8 @@ function offPercent(price, old) {
 function orderSummary() {
   const entries = Object.entries(cart);
   const total = entries.reduce((s, [i, n]) => s + products[i].price * n, 0);
-  return entries.map(([i, n]) => products[i].name + ' × ' + n + ' — ' + money(products[i].price * n)).concat('Разом: ' + money(total)).join('\n');
+  const items = entries.map(([i, n]) => products[i].name + ' × ' + n + ' — ' + money(products[i].price * n)).concat('Разом: ' + money(total)).join('\n');
+  return entries.length ? items + '\n\n' + deliveryBlock() : items;
 }
 function sendPulseUrl() {
   return SENDPULSE_BASE + '&website_order=' + encodeURIComponent(orderSummary());
@@ -1061,12 +1290,9 @@ function renderCart() {
   $('cartMeta').textContent = entries.length ? (entries.length + ' поз. · ' + count + ' шт.') : 'Додайте товари з каталогу';
   $('checkout').disabled = !entries.length;
   $('clear').disabled = !entries.length;
+  $('shipping').hidden = !entries.length;
   $('order').hidden = true;
-  $('message').value = orderSummary();
-  const url = sendPulseUrl();
-  $('sendpulse').href = url;
-  $('checkout').dataset.url = url;
-  $('copy').dataset.url = url;
+  syncOrderLinks();
 }
 function showPage(page) {
   for (const id of ['catalog', 'favorites', 'basket', 'contacts']) $(id).hidden = id !== page;
@@ -1099,11 +1325,13 @@ $('sale').onclick = () => {
 };
 $('clear').onclick = () => { cart = {}; save(); renderCart(); renderProducts(); };
 $('checkout').onclick = () => {
+  if (!validateShipping()) return;
   $('order').hidden = false;
   $('order').scrollIntoView({behavior: 'smooth', block: 'nearest'});
   window.location.href = sendPulseUrl();
 };
 $('copy').onclick = async () => {
+  if (!validateShipping()) return;
   try {
     await navigator.clipboard.writeText($('message').value);
     toast('Список скопійовано');
@@ -1114,6 +1342,12 @@ $('copy').onclick = async () => {
     toast('Скопіюй виділений текст вручну');
   }
 };
+$('sendpulse').addEventListener('click', e => {
+  if (!validateShipping()) e.preventDefault();
+});
+$('shipping').addEventListener('input', onShippingEdit);
+$('shipping').addEventListener('change', onShippingEdit);
+$('shipping').addEventListener('submit', e => e.preventDefault());
 document.body.addEventListener('click', e => {
   const chip = e.target.closest('#brandChips .chip');
   if (chip) {
@@ -1146,6 +1380,7 @@ $('theme').onclick = () => {
   syncTheme();
 };
 $('saleCount').textContent = String(products.filter((p, i) => settings[i]?.oldPrice > p.price).length);
+applyShipping(loadShipping());
 renderBrandChips();
 syncTheme();
 renderProducts();
