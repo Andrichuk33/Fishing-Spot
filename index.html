@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e1715">
-<meta name="description" content="Fishing Spot — приманки та спорядження для риболовлі. Швидке замовлення в Telegram.">
+<meta name="description" content="Fishing Spot — приманки та спорядження для риболовлі. Замовлення з доставкою Новою Поштою.">
 <title>Fishing Spot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -517,6 +517,62 @@ textarea { min-height: 128px; resize: vertical; }
 .fallback textarea { min-height: 220px; }
 .fallback .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .fallback a.primary { width: 100%; }
+#copy {
+  min-height: 42px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+}
+#copy:disabled { opacity: .45; }
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.confirm-mark {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: rgba(143, 208, 196, .16);
+  color: var(--teal);
+  border: 1px solid rgba(143, 208, 196, .28);
+}
+body.light .confirm-mark {
+  background: rgba(29, 109, 98, .1);
+  border-color: rgba(29, 109, 98, .18);
+}
+.confirm h3 { margin: 0; font-size: 24px; letter-spacing: -0.03em; }
+.confirm p { margin: 0; color: var(--muted); }
+.confirm-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.confirm-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.confirm-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.confirm-list strong { font-weight: 700; }
+.confirm-list span { color: var(--muted); font-weight: 700; white-space: nowrap; }
+.confirm-total {
+  margin: 0;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
 
 .shipping { display: flex; flex-direction: column; gap: 12px; }
 .shipping h3 { margin: 0; font-size: 18px; }
@@ -672,7 +728,7 @@ nav button.active svg { color: var(--accent); }
   transform: translateX(-50%) translateY(8px);
   max-width: min(92vw, 420px);
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 18px;
   background: var(--bg-2);
   color: var(--text);
   border: 1px solid var(--line-strong);
@@ -683,6 +739,7 @@ nav button.active svg { color: var(--accent); }
   opacity: 0;
   pointer-events: none;
   transition: opacity .2s ease, transform .2s ease;
+  white-space: normal;
 }
 body.light #status { background: #ffffff; }
 #status.on { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -814,7 +871,7 @@ dialog::backdrop {
         <h2>Твій улов <span class="break">починається тут</span></h2>
         <p class="lead">Приманки та аксесуари для риболовлі.</p>
         <ul class="trust">
-          <li>Швидке замовлення в Telegram</li>
+          <li>Замовлення з доставкою</li>
           <li>Оригінальні бренди</li>
           <li>Перевірені приманки</li>
         </ul>
@@ -854,6 +911,18 @@ dialog::backdrop {
 
   <section id="basket" hidden>
     <h2>Кошик</h2>
+    <div class="panel confirm" id="confirm" hidden>
+      <div class="confirm-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M5 12.5 9.2 17 19 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>Замовлення оформлено!</h3>
+      <p>Ми отримали ваше замовлення і незабаром зв’яжемося з вами, щоб підтвердити доставку.</p>
+      <ul class="confirm-list" id="confirmItems"></ul>
+      <p class="confirm-total" id="confirmTotal"></p>
+      <button id="backCatalog" class="primary" type="button">Повернутись до каталогу</button>
+    </div>
     <div class="panel" id="items"></div>
     <form class="panel shipping" id="shipping" hidden novalidate>
       <h3>Доставка та контакти</h3>
@@ -901,21 +970,15 @@ dialog::backdrop {
       <div class="actions">
         <button id="checkout" class="primary" type="button" disabled>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M4 12h11" stroke-linecap="round"/>
-            <path d="M12 6l7 6-7 6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 7.5h16v10.2a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 17.7V7.5z"/>
+            <path d="m4.4 8.2 7.6 5.4 7.6-5.4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          Оформити через Telegram
+          <span id="checkoutLabel">Оформити замовлення</span>
         </button>
+        <button id="copy" type="button" disabled>Скопіювати замовлення</button>
         <button id="clear" type="button" disabled>Очистити</button>
       </div>
-      <div id="order" class="fallback" hidden>
-        <p>Telegram має відкритися автоматично з готовим замовленням. Натисніть Start — бот уже отримає список товарів. Якщо вікно не відкрилося, відкрийте посилання або скопіюйте список.</p>
-        <textarea id="message" readonly spellcheck="false" aria-label="Текст замовлення"></textarea>
-        <div class="actions">
-          <button id="copy" class="primary" type="button">Скопіювати список</button>
-          <a id="sendpulse" class="primary" href="https://tg.pulse.is/Rybatskiprymankibot?start=6b23f1be101b2b98090b8a75" target="_blank" rel="noopener">Відкрити Telegram</a>
-        </div>
-      </div>
+      <textarea id="message" hidden readonly spellcheck="false" aria-label="Текст замовлення"></textarea>
     </div>
   </section>
 
@@ -982,7 +1045,9 @@ const products=[{"name": "XPS Line Locker", "brand": "XPS", "price": 999, "img":
 const descriptions=['Сумка для організації котушок волосіні та аксесуарів.','Компактна сумка для рибальського оснащення.','Компактний обрізувач волосіні.','Обрізувач волосіні з додатковими інструментами.','Воблер з лопаткою для спінінгової ловлі.','Набір м’яких приманок різних відтінків.','Набір силіконових приманок CrushCity із сумкою.','Набір силіконових приманок, 76 шт.','Набір трубчастих приманок, 157 шт.','Набір воблерів, 8 шт.','Силіконові приманки 3.3 дюйма, 717 Watermelon, 6 шт.'];
 const settings={0:{stock:1},1:{stock:1},2:{stock:1},3:{stock:1},4:{stock:1},5:{stock:2},6:{stock:2},7:{stock:2},8:{stock:2},9:{oldPrice:1399,stock:2}};
 const $ = id => document.getElementById(id);
-const SENDPULSE_BASE = 'https://tg.pulse.is/Rybatskiprymankibot?start=6b23f1be101b2b98090b8a75';
+const ORDER_ENDPOINT = 'https://formsubmit.co/ajax/134606adb7834cdae84b60d8edb00cd8';
+const CHECKOUT_LABEL = 'Оформити замовлення';
+const CHECKOUT_SENDING = 'Надсилаємо замовлення…';
 let cart = {};
 try {
   cart = JSON.parse(localStorage.getItem('fs3cart') || '{}') || {};
@@ -1000,6 +1065,8 @@ favorites = favorites.map(Number).filter(i => Number.isInteger(i) && products[i]
 let brand = '';
 let saleOnly = false;
 let toastTimer = 0;
+let submitting = false;
+let lastOrder = null;
 const PAYMENT_DEFAULT = 'Накладений платіж';
 const PAYMENT_CARD = 'Оплата на картку';
 const SHIP_FIELDS = ['name', 'phone', 'city', 'novaPoshta'];
@@ -1092,29 +1159,71 @@ function deliveryBlock() {
   if (data.comment) lines.push('Коментар: ' + data.comment);
   return lines.join('\n');
 }
-function syncOrderLinks() {
-  const summary = orderSummary();
-  $('message').value = summary;
-  const url = sendPulseUrl();
-  $('sendpulse').href = url;
-  $('checkout').dataset.url = url;
-  $('copy').dataset.url = url;
+function syncOrderText() {
+  $('message').value = orderSummary();
+}
+function cartEntries() {
+  return Object.entries(cart);
+}
+function cartTotal() {
+  return cartEntries().reduce((s, [i, n]) => s + products[i].price * n, 0);
+}
+function itemsList() {
+  return cartEntries().map(([i, n]) => products[i].name + ' × ' + n + ' — ' + money(products[i].price * n)).join('\n');
+}
+function orderPayload() {
+  const data = readShipping();
+  const total = cartTotal();
+  const payload = {
+    _subject: 'Нове замовлення Fishing Spot — ' + data.name + ' (' + money(total) + ')',
+    _captcha: 'false',
+    _template: 'table',
+    'Отримувач': data.name,
+    'Телефон': data.phone,
+    'Місто': data.city,
+    'Нова Пошта': data.novaPoshta,
+    'Оплата': data.payment,
+    'Товари': itemsList(),
+    'Разом': money(total),
+    'Повний текст замовлення': orderSummary()
+  };
+  if (data.comment) payload['Коментар'] = data.comment;
+  return payload;
+}
+function setCheckoutSending(on) {
+  $('checkout').disabled = on || !cartEntries().length;
+  $('copy').disabled = on || !cartEntries().length;
+  $('clear').disabled = on || !cartEntries().length;
+  $('checkoutLabel').textContent = on ? CHECKOUT_SENDING : CHECKOUT_LABEL;
+  $('checkout').setAttribute('aria-busy', on ? 'true' : 'false');
+}
+function renderConfirmation() {
+  if (!lastOrder) return;
+  $('confirmItems').innerHTML = lastOrder.items.map(item => {
+    return `<li><strong>${esc(item.name)} × ${item.qty}</strong><span>${money(item.line)}</span></li>`;
+  }).join('');
+  $('confirmTotal').textContent = 'Разом: ' + money(lastOrder.total);
+}
+function showCartPanels(confirmed) {
+  $('confirm').hidden = !confirmed;
+  $('items').hidden = confirmed;
+  document.querySelector('#basket .summary').hidden = confirmed;
 }
 function onShippingEdit(e) {
   const field = e.target;
   if (field && field.id && SHIP_FIELDS.includes(field.id)) clearShippingInvalid(field.id);
   saveShipping();
-  syncOrderLinks();
+  syncOrderText();
 }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function toast(text) {
+function toast(text, ms) {
   const el = $('status');
   el.textContent = text;
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+  toastTimer = setTimeout(() => el.classList.remove('on'), ms || 2200);
 }
 function stockLimit(i) {
   const stock = settings[i]?.stock;
@@ -1150,8 +1259,40 @@ function orderSummary() {
   const items = entries.map(([i, n]) => products[i].name + ' × ' + n + ' — ' + money(products[i].price * n)).concat('Разом: ' + money(total)).join('\n');
   return entries.length ? items + '\n\n' + deliveryBlock() : items;
 }
-function sendPulseUrl() {
-  return SENDPULSE_BASE + '&website_order=' + encodeURIComponent(orderSummary());
+async function submitOrder() {
+  if (submitting || !cartEntries().length) return;
+  if (!validateShipping()) return;
+  submitting = true;
+  setCheckoutSending(true);
+  const snapshot = {
+    items: cartEntries().map(([i, n]) => ({name: products[i].name, qty: n, line: products[i].price * n})),
+    total: cartTotal()
+  };
+  try {
+    const res = await fetch(ORDER_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(orderPayload())
+    });
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+    const ok = res.ok && (data.success === 'true' || data.success === true);
+    if (!ok) throw new Error('send-failed');
+    lastOrder = snapshot;
+    cart = {};
+    save();
+    renderCart();
+    renderProducts();
+    $('confirm').scrollIntoView({behavior: 'smooth', block: 'start'});
+  } catch (e) {
+    toast('Не вдалося надіслати замовлення. Спробуйте ще раз або скористайтеся кнопкою «Скопіювати замовлення».', 4600);
+  } finally {
+    submitting = false;
+    setCheckoutSending(false);
+  }
 }
 function change(i, d) {
   const limit = stockLimit(i);
@@ -1163,6 +1304,7 @@ function change(i, d) {
   }
   cart[i] = next;
   if (cart[i] <= 0) delete cart[i];
+  if (d > 0) lastOrder = null;
   save();
   renderCart();
   renderProducts();
@@ -1288,11 +1430,15 @@ function renderCart() {
   }).join('') || '<p class="empty">Кошик порожній</p>';
   $('total').textContent = 'Разом: ' + money(total);
   $('cartMeta').textContent = entries.length ? (entries.length + ' поз. · ' + count + ' шт.') : 'Додайте товари з каталогу';
-  $('checkout').disabled = !entries.length;
-  $('clear').disabled = !entries.length;
-  $('shipping').hidden = !entries.length;
-  $('order').hidden = true;
-  syncOrderLinks();
+  const confirmed = Boolean(lastOrder) && !entries.length;
+  showCartPanels(confirmed);
+  if (confirmed) renderConfirmation();
+  $('checkout').disabled = submitting || !entries.length;
+  $('copy').disabled = submitting || !entries.length;
+  $('clear').disabled = submitting || !entries.length;
+  $('shipping').hidden = confirmed || !entries.length;
+  if (!submitting) $('checkoutLabel').textContent = CHECKOUT_LABEL;
+  syncOrderText();
 }
 function showPage(page) {
   for (const id of ['catalog', 'favorites', 'basket', 'contacts']) $(id).hidden = id !== page;
@@ -1323,28 +1469,21 @@ $('sale').onclick = () => {
   $('sale').setAttribute('aria-pressed', String(saleOnly));
   renderProducts();
 };
-$('clear').onclick = () => { cart = {}; save(); renderCart(); renderProducts(); };
-$('checkout').onclick = () => {
-  if (!validateShipping()) return;
-  $('order').hidden = false;
-  $('order').scrollIntoView({behavior: 'smooth', block: 'nearest'});
-  window.location.href = sendPulseUrl();
-};
+$('clear').onclick = () => { cart = {}; lastOrder = null; save(); renderCart(); renderProducts(); };
+$('checkout').onclick = () => { submitOrder(); };
 $('copy').onclick = async () => {
   if (!validateShipping()) return;
   try {
-    await navigator.clipboard.writeText($('message').value);
-    toast('Список скопійовано');
-    window.location.href = sendPulseUrl();
+    await navigator.clipboard.writeText($('message').value || orderSummary());
+    toast('Замовлення скопійовано');
   } catch (e) {
+    $('message').hidden = false;
     $('message').focus();
     $('message').select();
-    toast('Скопіюй виділений текст вручну');
+    toast('Скопіюйте виділений текст вручну');
   }
 };
-$('sendpulse').addEventListener('click', e => {
-  if (!validateShipping()) e.preventDefault();
-});
+$('backCatalog').onclick = () => showPage('catalog');
 $('shipping').addEventListener('input', onShippingEdit);
 $('shipping').addEventListener('change', onShippingEdit);
 $('shipping').addEventListener('submit', e => e.preventDefault());
