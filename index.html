@@ -209,6 +209,20 @@ h2 {
   box-shadow: 0 0 0 3px rgba(143, 208, 196, .18);
   flex: 0 0 auto;
 }
+.trust li.trust-ship {
+  background: rgba(224, 138, 60, .18);
+  border-color: rgba(224, 138, 60, .38);
+  color: #f7efe4;
+}
+.trust li.trust-ship::before {
+  background: #e08a3c;
+  box-shadow: 0 0 0 3px rgba(224, 138, 60, .22);
+}
+body.light .trust li.trust-ship {
+  background: rgba(224, 138, 60, .22);
+  border-color: rgba(247, 214, 176, .42);
+  color: #fff6ea;
+}
 
 .controls { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
 .control-row {
@@ -681,6 +695,48 @@ body.light .promo-applied {
   font-weight: 800;
   letter-spacing: -0.03em;
 }
+.totals-row.ship span:last-child {
+  text-align: right;
+}
+.totals-row.ship.free { color: var(--teal); }
+
+.ship-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.ship-progress-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+.ship-progress.ready .ship-progress-text { color: var(--teal); }
+.ship-progress-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.ship-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c96a22, var(--accent));
+  transition: width .28s ease;
+}
+.ship-progress.ready .ship-progress-fill {
+  background: linear-gradient(90deg, #2f8f80, var(--teal));
+}
+body.light .ship-progress-track { background: var(--bg-2); }
+body.light .ship-progress.ready .ship-progress-fill {
+  background: linear-gradient(90deg, #1d6d62, #2a8a7c);
+}
 
 .shipping { display: flex; flex-direction: column; gap: 12px; }
 .shipping h3 { margin: 0; font-size: 18px; }
@@ -979,6 +1035,7 @@ dialog::backdrop {
         <h2>Твій улов <span class="break">починається тут</span></h2>
         <p class="lead">Приманки та аксесуари для риболовлі.</p>
         <ul class="trust">
+          <li class="trust-ship">Безкоштовна доставка від 1 500 грн</li>
           <li>Замовлення з доставкою</li>
           <li>Оригінальні бренди</li>
           <li>Перевірені приманки</li>
@@ -1032,10 +1089,20 @@ dialog::backdrop {
         <div class="totals-row"><span>Товари</span><span id="confirmSubtotal"></span></div>
         <div class="totals-row discount"><span id="confirmDiscountLabel"></span><span id="confirmDiscount"></span></div>
       </div>
+      <div class="totals-row ship" id="confirmShipRow">
+        <span>Доставка</span>
+        <span id="confirmShip"></span>
+      </div>
       <p class="confirm-total" id="confirmTotal"></p>
       <button id="backCatalog" class="primary" type="button">Повернутись до каталогу</button>
     </div>
     <div class="panel" id="items"></div>
+    <div class="panel ship-progress" id="shipProgress" hidden>
+      <p class="ship-progress-text" id="shipProgressText" aria-live="polite"></p>
+      <div class="ship-progress-track" id="shipProgressBar" role="progressbar" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="0" aria-labelledby="shipProgressText">
+        <span class="ship-progress-fill" id="shipProgressFill"></span>
+      </div>
+    </div>
     <form class="panel shipping" id="shipping" hidden novalidate>
       <h3>Доставка та контакти</h3>
       <p class="lead-note">Нова Пошта · дані збережуться для наступного замовлення</p>
@@ -1093,6 +1160,10 @@ dialog::backdrop {
         <div class="totals-row"><span>Товари</span><span id="subtotalValue"></span></div>
         <div class="totals-row discount"><span id="discountLabel"></span><span id="discountValue"></span></div>
         <div class="totals-row due"><span>До сплати</span><span id="dueValue"></span></div>
+      </div>
+      <div class="totals-row ship" id="shipRow" hidden>
+        <span>Доставка</span>
+        <span id="shipValue"></span>
       </div>
       <p class="muted" id="cartMeta"></p>
       <div class="actions">
@@ -1180,6 +1251,7 @@ const ORDER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyZfBQNWjYZDM13w
 const ORDER_TIMEOUT_MS = 20000;
 const CHECKOUT_LABEL = 'Оформити замовлення';
 const CHECKOUT_SENDING = 'Надсилаємо замовлення…';
+const FREE_SHIPPING_THRESHOLD = 1500;
 let cart = {};
 try {
   cart = JSON.parse(localStorage.getItem('fs3cart') || '{}') || {};
@@ -1209,6 +1281,21 @@ const PAYMENT_CARD = 'Оплата на картку';
 const SHIP_FIELDS = ['name', 'phone', 'city', 'novaPoshta'];
 
 const money = n => n.toLocaleString('uk-UA') + ' грн';
+function qualifiesFreeShipping(total) {
+  return Number(total) >= FREE_SHIPPING_THRESHOLD;
+}
+function shippingCostLabel(total) {
+  return qualifiesFreeShipping(total)
+    ? 'Безкоштовно (від 1 500 грн)'
+    : 'За тарифами Нової Пошти';
+}
+function shippingRemaining(total) {
+  return Math.max(0, FREE_SHIPPING_THRESHOLD - Number(total || 0));
+}
+function shippingProgressPct(total) {
+  if (FREE_SHIPPING_THRESHOLD <= 0) return 100;
+  return Math.max(0, Math.min(100, (Number(total || 0) / FREE_SHIPPING_THRESHOLD) * 100));
+}
 function save() {
   try { localStorage.setItem('fs3cart', JSON.stringify(cart)); } catch (e) {}
 }
@@ -1411,6 +1498,7 @@ function orderPayload() {
     'Оплата': data.payment,
     'Товари': itemsList(),
     'Разом': money(pricing.total),
+    'Доставка': shippingCostLabel(pricing.total),
     'Повний текст замовлення': orderSummary()
   };
   if (pricing.promo) {
@@ -1443,12 +1531,16 @@ function renderConfirmation() {
   } else {
     $('confirmTotal').textContent = 'Разом: ' + money(lastOrder.total);
   }
+  const shipLabel = lastOrder.shipping || shippingCostLabel(lastOrder.total);
+  $('confirmShip').textContent = shipLabel;
+  $('confirmShipRow').classList.toggle('free', qualifiesFreeShipping(lastOrder.total));
 }
 function showCartPanels(confirmed) {
   $('confirm').hidden = !confirmed;
   $('items').hidden = confirmed;
   document.querySelector('#basket .summary').hidden = confirmed;
   $('promoPanel').hidden = confirmed || !cartEntries().length;
+  if (confirmed) $('shipProgress').hidden = true;
 }
 function onShippingEdit(e) {
   const field = e.target;
@@ -1506,6 +1598,7 @@ function orderSummary() {
   } else {
     lines.push('Разом: ' + money(pricing.total));
   }
+  if (entries.length) lines.push('Доставка: ' + shippingCostLabel(pricing.total));
   const items = lines.join('\n');
   return entries.length ? items + '\n\n' + deliveryBlock() : items;
 }
@@ -1520,7 +1613,8 @@ async function submitOrder() {
     subtotal: pricing.subtotal,
     discount: pricing.discount,
     total: pricing.total,
-    promo: pricing.promo
+    promo: pricing.promo,
+    shipping: shippingCostLabel(pricing.total)
   };
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), ORDER_TIMEOUT_MS);
@@ -1664,6 +1758,24 @@ function renderProducts() {
   $('products').innerHTML = found.map(card).join('') || '<p class="empty">Нічого не знайдено.</p>';
   $('favoriteItems').innerHTML = all.filter(p => favorites.includes(p.i)).map(card).join('') || '<p class="empty">Поки немає обраних товарів.</p>';
 }
+function renderShipProgress(hasItems, total) {
+  const panel = $('shipProgress');
+  if (!hasItems) {
+    panel.hidden = true;
+    return;
+  }
+  const ready = qualifiesFreeShipping(total);
+  const remaining = shippingRemaining(total);
+  const pct = ready ? 100 : shippingProgressPct(total);
+  panel.hidden = false;
+  panel.classList.toggle('ready', ready);
+  $('shipProgressText').textContent = ready
+    ? 'Безкоштовна доставка Новою Поштою активована!'
+    : 'До безкоштовної доставки Новою Поштою залишилось ' + money(remaining);
+  $('shipProgressFill').style.width = pct + '%';
+  $('shipProgressBar').setAttribute('aria-valuenow', String(Math.min(FREE_SHIPPING_THRESHOLD, Math.max(0, Math.round(total)))));
+  $('shipProgressBar').setAttribute('aria-valuemax', String(FREE_SHIPPING_THRESHOLD));
+}
 function renderCart() {
   const entries = Object.entries(cart);
   const count = entries.reduce((s, [, n]) => s + n, 0);
@@ -1699,6 +1811,13 @@ function renderCart() {
   } else {
     $('total').textContent = 'Разом: ' + money(pricing.total);
   }
+  const hasItems = entries.length > 0;
+  $('shipRow').hidden = !hasItems;
+  if (hasItems) {
+    $('shipValue').textContent = shippingCostLabel(pricing.total);
+    $('shipRow').classList.toggle('free', qualifiesFreeShipping(pricing.total));
+  }
+  renderShipProgress(hasItems, pricing.total);
   $('cartMeta').textContent = entries.length ? (entries.length + ' поз. · ' + count + ' шт.') : 'Додайте товари з каталогу';
   const confirmed = Boolean(lastOrder) && !entries.length;
   showCartPanels(confirmed);
