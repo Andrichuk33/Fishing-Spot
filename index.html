@@ -696,9 +696,7 @@ body.light .promo-applied {
   letter-spacing: -0.03em;
 }
 .totals-row.ship span:last-child {
-  white-space: normal;
   text-align: right;
-  max-width: 62%;
 }
 .totals-row.ship.free { color: var(--teal); }
 
@@ -1600,7 +1598,7 @@ function orderSummary() {
   } else {
     lines.push('Разом: ' + money(pricing.total));
   }
-  lines.push('Доставка: ' + shippingCostLabel(pricing.total));
+  if (entries.length) lines.push('Доставка: ' + shippingCostLabel(pricing.total));
   const items = lines.join('\n');
   return entries.length ? items + '\n\n' + deliveryBlock() : items;
 }
